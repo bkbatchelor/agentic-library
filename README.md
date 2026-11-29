@@ -76,7 +76,7 @@ agentic-library:
   skills:
     - name: my-skill
       description: What this skill does
-      source: /Users/me/projects/tools/skills/my-skill/SKILL.md
+      source: /path/to/projects/tools/skills/my-skill/SKILL.md
       requires: [agent:helper-agent]
     - name: remote-skill
       description: A skill from a private repo
@@ -86,7 +86,7 @@ agentic-library:
   mcp:
     - name: my-mcp
       description: What this MCP server does
-      source: /Users/me/projects/tools/mcp/my-mcp/mcp.json
+      source: /path/to/projects/tools/mcp/my-mcp/mcp.json
 ```
 
 The catalog stores pointers, not copies. Skills stay in their source repos. You pull (download) them when you need them.

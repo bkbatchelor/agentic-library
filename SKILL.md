@@ -219,11 +219,11 @@ agentic-library:
   skills:
     - name: firecrawl
       description: Scrape, crawl, and search websites using Firecrawl CLI
-      source: /Users/me/projects/tools/skills/firecrawl/SKILL.md
+      source: /path/to/projects/tools/skills/firecrawl/SKILL.md
 
     - name: meta-skill
       description: Creates new Agent Skills following best practices
-      source: /Users/me/projects/tools/skills/meta-skill/SKILL.md
+      source: /path/to/projects/tools/skills/meta-skill/SKILL.md
 
     - name: diagram-kroki
       description: Generate diagrams via Kroki HTTP API supporting 28+ languages
@@ -238,7 +238,7 @@ agentic-library:
   agents:
     - name: video-processor
       description: Processes video files with ffmpeg and whisper transcription
-      source: /Users/me/projects/tools/agents/video-processor/AGENT.md
+      source: /path/to/projects/tools/agents/video-processor/AGENT.md
 
     - name: code-reviewer
       description: Reviews code for quality, security, and performance
@@ -247,7 +247,7 @@ agentic-library:
   prompts:
     - name: caption-style
       description: Style guide for generating video captions
-      source: /Users/me/projects/content/prompts/caption-style.md
+      source: /path/to/projects/content/prompts/caption-style.md
 
     - name: commit-message
       description: Standardized commit message format for all projects
@@ -256,7 +256,7 @@ agentic-library:
   mcp:
     - name: playwright
       description: Browser automation via the Playwright MCP server
-      source: /Users/me/projects/tools/mcp/playwright/mcp.json
+      source: /path/to/projects/tools/mcp/playwright/mcp.json
 
     - name: github
       description: GitHub API access via the GitHub MCP server
