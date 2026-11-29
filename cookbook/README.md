@@ -290,7 +290,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 ### Example: Local skill with a dependency
 
 **User says:**
-> Add the firecrawl skill from `/Users/me/projects/tools/skills/firecrawl/SKILL.md`
+> Add the firecrawl skill from `/path/to/projects/tools/skills/firecrawl/SKILL.md`
 
 **Steps:**
 1. Type detected: `skill` (source path contains `SKILL.md`)
@@ -303,7 +303,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 ```yaml
 - name: firecrawl
   description: Scrape, crawl, and search websites using Firecrawl CLI
-  source: /Users/me/projects/tools/skills/firecrawl/SKILL.md
+  source: /path/to/projects/tools/skills/firecrawl/SKILL.md
 ```
 
 ### Example: Remote skill with dependencies
@@ -330,7 +330,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 ### Example: Agent from a local AGENT.md
 
 **User says:**
-> Add my video-processor agent from `/Users/me/projects/tools/agents/video-processor/AGENT.md`
+> Add my video-processor agent from `/path/to/projects/tools/agents/video-processor/AGENT.md`
 
 **Steps:**
 1. Type detected: `agent` (source path contains `AGENT.md`)
@@ -342,7 +342,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 ```yaml
 - name: video-processor
   description: Processes video files with ffmpeg and whisper transcription
-  source: /Users/me/projects/tools/agents/video-processor/AGENT.md
+  source: /path/to/projects/tools/agents/video-processor/AGENT.md
 ```
 
 ### Example: Agent from a private GitHub repo
@@ -368,7 +368,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 ### Example: Prompt from a local file
 
 **User says:**
-> Add a caption-style prompt from `/Users/me/projects/content/prompts/caption-style.md`
+> Add a caption-style prompt from `/path/to/projects/content/prompts/caption-style.md`
 
 **Steps:**
 1. Type detected: `prompt` (user said "prompt")
@@ -380,7 +380,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 ```yaml
 - name: caption-style
   description: Style guide for generating video captions
-  source: /Users/me/projects/content/prompts/caption-style.md
+  source: /path/to/projects/content/prompts/caption-style.md
 ```
 
 ### Example: Prompt from a GitHub URL
@@ -408,7 +408,7 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 ### Example: Local MCP server
 
 **User says:**
-> Add the playwright MCP server from `/Users/me/projects/tools/mcp/playwright/mcp.json`
+> Add the playwright MCP server from `/path/to/projects/tools/mcp/playwright/mcp.json`
 
 **Steps:**
 1. Type detected: `mcp` (source path contains `mcp.json`)
@@ -430,7 +430,7 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 ```yaml
 - name: playwright
   description: Browser automation via the Playwright MCP server
-  source: /Users/me/projects/tools/mcp/playwright/mcp.json
+  source: /path/to/projects/tools/mcp/playwright/mcp.json
 ```
 
 ### Example: Remote MCP server
@@ -559,7 +559,7 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 ### Example: Push to a local path source
 
 **User says:**
-> Push the video-processor agent changes back to `/Users/me/projects/tools/agents/video-processor/AGENT.md`
+> Push the video-processor agent changes back to `/path/to/projects/tools/agents/video-processor/AGENT.md`
 
 **Steps:**
 1. Entry found: `video-processor` in `agentic-library.agents`
@@ -567,9 +567,9 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 3. Conflict check: read `~/.agents/agents/.video-processor.agentic-metadata.json`, compared saved timestamp with current source timestamp — unchanged since last pull, no conflict
 4. Overwrote the source:
    ```bash
-   cp -R ~/.agents/agents/video-processor/ /Users/me/projects/tools/agents/video-processor/
+   cp -R ~/.agents/agents/video-processor/ /path/to/projects/tools/agents/video-processor/
    ```
 5. Overwrite confirmed with the user
 
 **Result:**
-- Local copy pushed to `/Users/me/projects/tools/agents/video-processor/AGENT.md`
+- Local copy pushed to `/path/to/projects/tools/agents/video-processor/AGENT.md`
