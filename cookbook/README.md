@@ -525,7 +525,7 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 
 ## Push Changes to the Source
 
-> **Note:** Only owners and maintainers with direct write access can push directly to the source repository. Contributors must submit a pull request / merge request against the source.
+> Permissions and the pull-request route for contributors are in [push.md](push.md).
 
 ### Example: Push a locally improved skill to its GitHub source
 

@@ -262,19 +262,7 @@ Point `add` at a repo. You can give it `owner/repo`, a repo URL, or a `tree/` UR
 
 ## Commands
 
-> **Permissions Note:** `push` writes to an item's source repo. Only owners and maintainers of that repo can push directly. Everyone else must open a merge request (pull request). `add` and `remove` only edit your local `library.yaml`.
-
-| Command                     | What It Does                                               | Permissions |
-| --------------------------- | ---------------------------------------------------------- | ----------- |
-| `/agentic-library install`          | First-time setup: fork, clone, configure                  | All users   |
-| `/agentic-library add <details>`    | Register a new entry in your local catalog                 | All users   |
-| `/agentic-library use <name> [-g\|-p]` | Pull from source (install or refresh); global by default, `-p` for project | All users   |
-| `/agentic-library push <name>`      | Push local changes back to the source                      | Owner / Maintainer (or Merge Request) |
-| `/agentic-library remove <name> [-g\|-p]` | Remove from your local catalog and optionally delete the installed copy (global by default) | All users   |
-| `/agentic-library list`             | Show full catalog with install status                      | All users   |
-| `/agentic-library sync`             | Check installed items for upstream updates (read-only)     | All users   |
-| `/agentic-library update <name\|--all>` | Pull the newest upstream version of installed items     | All users   |
-| `/agentic-library search <keyword>` | Find entries by name or description                        | All users   |
+The commands are `install`, `add`, `use`, `push`, `remove`, `list`, `sync`, `update` and `search`, each run as `/agentic-library <command>`. The full table, with flags and who may run each one, is in the [Commands section of SKILL.md](SKILL.md#commands). Step-by-step guides are in [cookbook/](cookbook/README.md).
 
 ## Architecture
 
