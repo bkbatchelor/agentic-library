@@ -291,6 +291,8 @@ Dates come from `history.jsonl`, a file on your machine. `use`, `update`, and `r
 
 The report is saved in a dated folder under `~/.agents/skills-reports/`. It also covers your agent settings, not only your skills.
 
+**Accepted findings:** some skills include a list of findings that someone reviewed and accepted. `audit` does not apply the list unless you say yes when it asks. If you do, the report shows what the list hid.
+
 **Cost and privacy:** if an OpenRouter key is set, two extra checks send the copied skill files to OpenRouter, a paid online AI service. Without a key, those two checks are skipped.
 
 ## Commands
