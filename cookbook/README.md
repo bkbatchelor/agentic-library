@@ -488,7 +488,7 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 3. Confirmed with user: "Remove diagram-kroki from the agentic-library catalog?" and "Also delete the local copy at `~/.agents/skills/diagram-kroki`?"
 4. Dependency check: no other entries list `skill:diagram-kroki` in `requires` — safe to remove
 5. Entry removed from `agentic-library.skills` (catalog unlocked with `chmod u+w`, edited, relocked with `chmod a-w`)
-6. Local copy deleted (user confirmed): `rm -rf ~/.agents/skills/diagram-kroki`
+6. Local copy at `~/.agents/skills/diagram-kroki` deleted (user confirmed)
 
 **YAML before:**
 
