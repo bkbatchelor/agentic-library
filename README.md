@@ -44,16 +44,12 @@ As you build with AI agents, you collect skills, custom agents, prompts, and MCP
 - **Keep them private.** These capabilities are built for your own edge over others.
 - **Stay in sync.** Keep one source of truth, not ten old copies.
 
-![The Problem: Siloed Teams](images/32_problem_team_sharing.png)
-
 Existing solutions do not fit:
 
 - **Copying everything into your global `~/.agents/*` folder by hand.** Global means every project on your machine can read the folder. Every agent then sees every agentic, copies fall out of date, and nothing records where they came from. Agentic Library also installs globally by default, for convenience. The difference is that each install comes from a tracked source, and you can limit one install to a single project with `-p`.
 - **A single monorepo.** A monorepo is one repository that holds many projects. It does not match how you work. You build agentics in specific codebases for specific uses.
 
 ## How It Works
-
-![The Solution: Agentic Library](images/27_solution_library_workflow.png)
 
 ### The Catalog (`library.yaml`)
 
@@ -200,8 +196,6 @@ If you see no `/agentic-library` command, check the symlink from step 2, then re
 
 ## Quick Start
 
-![Full Workflow](images/45_solution_full_workflow.png)
-
 The usual workflow is **build → catalog → distribute → use**. You build an agentic in one of your repos, add it to the catalog, distribute it to other places, and use it there.
 
 ### Add a skill to the catalog
@@ -339,7 +333,6 @@ The skill folder has this layout:
         search.md
         audit.md
     docs/                     # Design documents
-    images/                   # Pictures used in this README
     README.md                 # This file
 ```
 
@@ -353,8 +346,6 @@ The skill folder has this layout:
 - **Local catalog**: `library.yaml` is per machine, gitignored, and read-only. Only the `library.example.yaml` template is shared.
 
 ## The Agentic Stack
-
-![The Agentic Stack](images/03_agentic_stack.png)
 
 The first four layers are the agentics. Agentic Library is the layer that distributes them.
 
