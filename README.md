@@ -2,9 +2,9 @@
 
 Agentic Library is a skill that manages other skills. It shares your private agentics across your agents, devices, and team. An agentic is any capability you give an AI coding agent: a skill, an agent, a prompt, or an MCP server.
 
-**40-second overview** (unmute for sound)
+**1-minute overview** (unmute for sound)
 
-https://github.com/user-attachments/assets/904635a9-ed04-4951-b3c3-586e320658ef
+https://github.com/user-attachments/assets/68a0f006-a7f5-4f51-a50e-cee9bdb36178
 
 Here is what each term means:
 
