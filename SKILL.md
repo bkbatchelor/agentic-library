@@ -191,7 +191,8 @@ Claude Code only discovers skills in `.claude/skills/` and `~/.claude/skills/`. 
 | Project (`-p`) | `.agents/skills/<name>/` | `.claude/skills/<name>` → `../../.agents/skills/<name>` (relative) |
 | Custom path | `<custom>/<name>/` | None — tell the user how to link it manually |
 
-- The link is created or refreshed with `ln -sfn`, so re-running `use` is idempotent.
+- A missing link is created, and a link into `.agents/skills/` is refreshed, so re-running `use` is idempotent.
+- A symlink pointing anywhere else (such as your own checkout) is never replaced — warn, keep it, and say that Claude Code loads that copy.
 - A real (non-symlink) folder already at `.claude/skills/<name>` is never overwritten — warn and skip the link.
 - `remove` deletes the symlink too, but only if it is a symlink pointing into `.agents/skills/`.
 - Agents, prompts, and MCP servers are not symlinked.

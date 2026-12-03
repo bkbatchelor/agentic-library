@@ -44,7 +44,7 @@ find "$tmp_dir" -maxdepth 3 -name SKILL.md -not -path '*/.git/*'
 - Read `name` and `description` from the `SKILL.md` frontmatter; use them unless the user gave their own.
 - Build the source as the canonical browser URL so `use`, `update` and `push` work unchanged: `https://github.com/<org>/<repo>/blob/<branch>/<path>/SKILL.md` (for a root-level skill, `.../blob/<branch>/SKILL.md`).
 - Clean up with `rm -rf "$tmp_dir"`. Do not install anything in this step.
-- If a non-symlink folder with the same name already exists in `~/.claude/skills/` (or `.claude/skills/`), warn the user: `use` will install to `.agents/skills/` but will not replace that folder.
+- If a folder, or a symlink pointing outside `.agents/skills/`, with the same name already exists in `~/.claude/skills/` (or `.claude/skills/`), warn the user: `use` will install to `.agents/skills/` but will not replace it.
 - **For mcp**: Confirm `mcp.json` is a single well-formed MCP server object in Claude Code's format (the value that goes under `mcpServers.<name>`):
   - `stdio` servers: `command` is a string, optional `args` is an array of strings, optional `env` is an object of strings (`type` may be omitted and defaults to `stdio`)
   - `http` / `sse` servers: `type` is `http` or `sse`, `url` is required, optional `headers` is an object of strings

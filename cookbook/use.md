@@ -122,29 +122,32 @@ If the type is `skill`, link the installed copy into the Claude Code skills fold
 - Pick the link folder: `~/.claude/skills/` (global) or `.claude/skills/` (project)
 - **Custom path** → do not create a link. Tell the user Claude Code will not see the skill until they link it, e.g. `ln -sfn <absolute_custom_path>/<name> ~/.claude/skills/<name>`
 - **Never overwrite a real folder.** If `<link_dir>/<name>` exists and is not a symlink, warn the user that a non-symlink folder is already there and skip the link
-- Otherwise create the folder and create or refresh the link with `ln -sfn` (idempotent, so re-running `use` never duplicates it). Use a relative target for project installs so the link survives moving or cloning the repo:
+- **Never replace someone else's link.** A symlink that does not point into `.agents/skills/` (for example, to the user's own checkout of the skill) is left as it is
+- Otherwise (nothing there, or a link into `.agents/skills/`) create the folder and create or refresh the link with `ln -sfn` (idempotent, so re-running `use` never duplicates it). Use a relative target for project installs so the link survives moving or cloning the repo:
   ```bash
   # Global (default)
-  mkdir -p ~/.claude/skills
-  if [ -e ~/.claude/skills/<name> ] && [ ! -L ~/.claude/skills/<name> ]; then
-    echo "WARN: ~/.claude/skills/<name> is a real folder; not linking"
-  else
-    ln -sfn ~/.agents/skills/<name> ~/.claude/skills/<name>
-  fi
+  link=~/.claude/skills/<name>; target=~/.agents/skills/<name>
+  # Project (--project / -p): use these two values instead
+  #   link=.claude/skills/<name>; target=../../.agents/skills/<name>
 
-  # Project (--project / -p)
-  mkdir -p .claude/skills
-  if [ -e .claude/skills/<name> ] && [ ! -L .claude/skills/<name> ]; then
-    echo "WARN: .claude/skills/<name> is a real folder; not linking"
+  mkdir -p "$(dirname "$link")"
+  if [ -L "$link" ]; then
+    case "$(readlink "$link")" in
+      *.agents/skills/*) ln -sfn "$target" "$link" && echo "linked" ;;
+      *) echo "WARN: $link points to $(readlink "$link"); keeping it" ;;
+    esac
+  elif [ -e "$link" ]; then
+    echo "WARN: $link is a real folder; not linking"
   else
-    ln -sfn ../../.agents/skills/<name> .claude/skills/<name>
+    ln -s "$target" "$link" && echo "linked"
   fi
   ```
-- Verify the link resolves to a folder containing `SKILL.md`:
+- If it printed `linked`, verify the link resolves to a folder containing `SKILL.md`:
   ```bash
-  test -f <link_dir>/<name>/SKILL.md && echo "linked"
+  test -f "$link/SKILL.md" && echo "verified"
   ```
-- Report both the install path and the link path. Tell the user to **restart Claude Code** so it lists the skill as `/<name>`
+- If it printed a warning, the install still succeeded, but tell the user that Claude Code loads what is already at `$link`, **not** the copy just installed, and where each one is. Change the link only if they ask
+- Report both the install path and the link path (or why linking was skipped). Tell the user to **restart Claude Code** so it lists the skill as `/<name>`
 
 ### 8. Register MCP with the Harness
 If the type is `mcp`, register the server with the active agent harness so it is actually loaded, using the scope resolved in step 4. Claude Code is the default harness:
