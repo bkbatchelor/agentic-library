@@ -57,18 +57,39 @@ The user provides an item name or description.
   tmp_dir=$(mktemp -d)
   git clone --depth 1 --branch <branch> <clone_url> "$tmp_dir"
   ```
-- Remove the old skill directory in the clone:
+- Replace the files in the clone with the local version. `<skill_path_in_repo>` is the folder that holds the source file, or `.` when that file is at the repo root. Run the whole block as one command, because it checks the path **before** deleting anything:
   ```bash
-  rm -rf "$tmp_dir/<skill_path_in_repo>"
+  (
+    path="<skill_path_in_repo>"
+    src=<local_directory>
+    stop() { echo "STOP: $*; nothing was deleted" >&2; exit 1; }
+
+    [ -n "$tmp_dir" ] && [ -d "$tmp_dir/.git" ] || stop "no temporary clone"
+    [ -d "$src" ] && [ -n "$(ls -A "$src")" ] || stop "local copy is missing or empty: $src"
+    [ ! -e "$src/.git" ] || stop "local copy has its own .git: $src"
+    case "$path" in ""|/*) stop "path is empty or absolute: '$path'" ;; esac
+    case "/$path/" in */../*|*/.git/*) stop "path contains .. or .git: $path" ;; esac
+    root=$(cd "$tmp_dir" && pwd -P)
+    dest=$(cd "$tmp_dir/$path" 2>/dev/null && pwd -P) || stop "no such folder in the repo: $path"
+
+    case "$dest/" in "$root"/.git/*) stop "path leads into .git: $path" ;; esac
+
+    if [ "$dest" = "$root" ]; then
+      # Skill at the repo root: replace everything except .git
+      find "$dest" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+    else
+      case "$dest" in "$root"/*) ;; *) stop "path leads outside the clone: $path" ;; esac
+      rm -rf "$dest"
+      mkdir -p "$dest"
+    fi
+    cp -R "$src/." "$dest/"
+  )
   ```
-- Copy the local version into the clone:
-  ```bash
-  cp -R <local_directory>/ "$tmp_dir/<skill_path_in_repo>/"
-  ```
+- If it prints `STOP`, do not stage, commit or push. Tell the user the reason.
 - Stage ONLY the relevant changes:
   ```bash
   cd "$tmp_dir"
-  git add <skill_path_in_repo>
+  git add -A -- <skill_path_in_repo>
   ```
 - Commit with the standard format:
   ```bash
