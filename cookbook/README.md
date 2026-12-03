@@ -541,8 +541,8 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
    ```bash
    tmp_dir=$(mktemp -d)
    git clone --depth 1 --branch main <clone_url> "$tmp_dir"
-   rm -rf "$tmp_dir/skills/firecrawl"
-   cp -R ~/.agents/skills/firecrawl/ "$tmp_dir/skills/firecrawl/"
+   # then the guarded replace block from push.md, with
+   #   path="skills/firecrawl"  src=~/.agents/skills/firecrawl
    ```
 5. Staged only the relevant path and committed:
    ```bash
