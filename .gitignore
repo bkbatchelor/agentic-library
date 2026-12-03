@@ -8,3 +8,4 @@ logs/
 workflow-source/
 worktrees/
 library.yaml
+history.jsonl

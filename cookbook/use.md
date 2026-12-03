@@ -108,6 +108,8 @@ Resolve the scope **before** installing anything (including dependencies):
 - Confirm the main file (SKILL.md, AGENT.md, prompt file, or mcp.json) exists in it
 - Report success with the installed path
 
+**Record the install:** append an `install` line to `history.jsonl` (see *The History Log* in `SKILL.md`), for this item and for each dependency installed.
+
 ### 7. Link Skill into Claude Code
 If the type is `skill`, link the installed copy into the Claude Code skills folder for the scope resolved in step 4 so the harness can find it. `.agents/skills/` stays the one real install location; `.claude/skills/<name>` is only a symlink to it. Skip this step for agents, prompts, and MCP servers.
 

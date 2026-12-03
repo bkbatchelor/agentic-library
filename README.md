@@ -125,7 +125,7 @@ The system pulls dependencies first. It also pulls the dependencies of each depe
 
 - **Claude Code**, or another agent harness that reads skill files, such as Pi.
 - **git**, the version-control tool. You need it to clone the library (copy a repo to your computer) and to pull sources.
-- **gh** (optional), the GitHub command-line tool. It helps with forking (making your own copy of a repo on GitHub), cloning, and private repo access. Install it with `brew install gh`, where `brew` is Homebrew, a package manager for macOS and Linux. You can also follow the [gh docs](https://cli.github.com).
+- **gh** (optional, but required for `audit`), the GitHub command-line tool. It helps with forking (making your own copy of a repo on GitHub), cloning, and private repo access. Install it with `brew install gh`, where `brew` is Homebrew, a package manager for macOS and Linux. You can also follow the [gh docs](https://cli.github.com).
 - **GitHub SSH key or `GITHUB_TOKEN`**, for private repos. You do not need these if you sign in with `gh auth login`.
 
 ## Installation
@@ -260,6 +260,21 @@ Point `add` at a repo. You can give it `owner/repo`, a repo URL, or a `tree/` UR
 /agentic-library update --all
 ```
 
+### Audit what you own
+
+`audit` lists the installed items whose source repo you own or maintain. Your role comes from GitHub, so you need `gh` and must be signed in. For a local source, you must own the file.
+
+```
+/agentic-library audit            # installed items
+/agentic-library audit --all      # also items that are not installed
+/agentic-library audit -p         # this project only (-g for global only)
+/agentic-library audit --check    # also check the installed skills
+```
+
+`--check` needs the `skill-audit` skill. It checks copies of your installed skills and writes a report page under `~/.agents/skills-reports/`.
+
+Dates come from `history.jsonl`, a file on your machine that records each install and removal. Items installed before it existed show `unknown`.
+
 ## Commands
 
 > **Permissions Note:** `push` writes to an item's source repo. Only owners and maintainers of that repo can push directly. Everyone else must open a merge request (pull request). `add` and `remove` only edit your local `library.yaml`.
@@ -275,6 +290,7 @@ Point `add` at a repo. You can give it `owner/repo`, a repo URL, or a `tree/` UR
 | `/agentic-library sync`             | Check installed items for upstream updates (read-only)     | All users   |
 | `/agentic-library update <name\|--all>` | Pull the newest upstream version of installed items     | All users   |
 | `/agentic-library search <keyword>` | Find entries by name or description                        | All users   |
+| `/agentic-library audit [-g\|-p] [--all] [--check]` | Report on items you own or maintain | All users (shows only your items) |
 
 ## Architecture
 
@@ -285,6 +301,7 @@ The skill folder has this layout:
     SKILL.md                  # Agent instructions, the core of the skill
     library.example.yaml      # Tracked catalog template
     library.yaml              # Your local catalog (gitignored, read-only)
+    history.jsonl             # Your local install history (gitignored)
     cookbook/                 # Step-by-step guides for each command
         README.md             # Worked examples for every command
         install.md
@@ -296,6 +313,7 @@ The skill folder has this layout:
         sync.md
         update.md
         search.md
+        audit.md
     README.md                 # This file
 ```
 
