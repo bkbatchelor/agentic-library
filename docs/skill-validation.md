@@ -13,7 +13,7 @@ skillevaluator tier1 <copy> --no-llm \
   -o <report_dir>
 ```
 
-Neither file is picked up automatically.
+Neither file is picked up automatically. `/agentic-library audit --check` applies them only if you say yes when it asks (`cookbook/audit.md` step 6).
 
 ## Accepted findings
 

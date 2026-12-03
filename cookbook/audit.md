@@ -94,13 +94,65 @@ Then follow `skill-audit`'s `SKILL.md` from inside `$work/repo`, with `skills/<n
 - **Project-level config** (`.claude/`, `CLAUDE.md`) is read from `$project_dir`, not the temporary repo
 - Its paid OpenRouter checks follow its own rules. Tell the user before they run
 - Its config findings cover your whole setup, not only the permitted items. Say so in the report
+- Do not clean up or hand over the report yet: step 6 comes first
 - Write the HTML report to `~/.agents/skills-reports/audit-<YYYY-MM-DD>/report.html`, and copy `$work/skills-reports/` there too
 - In the report, name each skill by its installed path and source, not the temporary path
 
-Clean up, then give the user the report path:
+Findings describe the **installed copies**. If they may be behind the source, suggest `/agentic-library sync`.
+
+### 6. Offer a Skill's Own Acceptances
+A skill may ship `pii-waivers.yaml` or `skillspector-baseline.yaml` at its root, listing findings someone reviewed and accepted. **Never apply them without asking**: a skill could use them to hide its own findings. Step 5 does not apply them.
+
+For each target that has either file, show the user what is in it and ask whether to apply it. Without a clear yes, skip this step for that skill.
+
+For each yes, scan the temporary copy twice, without and then with the files. Run this from the temporary repo that holds the copy, before cleaning up:
+```bash
+(
+  name="<name>"
+  skill="skills/$name"
+  out="${PWD%/*}/accepted/$name"   # beside the temporary repo, so each pass keeps its own
+  accept=()
+  [ -f "$skill/pii-waivers.yaml" ] && accept+=(--pii-waivers "$skill/pii-waivers.yaml")
+  [ -f "$skill/skillspector-baseline.yaml" ] && accept+=(--skillspector-baseline "$skill/skillspector-baseline.yaml")
+
+  skillevaluator tier1 "$skill" --no-llm -o "$out/without" -r json
+  skillevaluator tier1 "$skill" --no-llm -o "$out/with" -r json "${accept[@]}"
+
+  python3 -I - "$out" <<'PY'
+import json, sys
+
+def load(run):
+    d = json.load(open(f"{sys.argv[1]}/{run}/skillevaluator-tier1.json"))
+    found = {}
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("finding_id") and x.get("severity") in ("critical", "high"):
+                for o in x.get("occurrences") or []:
+                    key = (x["check_name"], o.get("file_path"), o.get("line_number"))
+                    found[key] = x["severity"]
+            x = list(x.values())
+        if isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(d)
+    return d.get("overall_status"), found
+
+(before_gate, before), (after_gate, after) = load("without"), load("with")
+print(f"gate without: {before_gate}; with: {after_gate}")
+for title, rows in (("suppressed", before.keys() - after.keys()), ("still reported", after.keys())):
+    print(f"{title}: {len(rows)}")
+    for check, path, line in sorted(rows, key=str):
+        print(f"  {check}  {path}:{line}")
+PY
+)
+```
+SkillEvaluator exits `1` when its gate does not pass, so read the printed result, not the exit code. If a scan writes no report, say the acceptances could not be checked.
+
+In the HTML report, keep the step 5 results as they are and add, for each such skill: which files were applied, every suppressed finding with the reason from the file, what is still reported, and both gate results. These two scans include the README files that step 5 leaves out, so their counts can differ from step 5.
+
+### 7. Clean Up
+Give the user the report path after:
 ```bash
 cd "$project_dir"
 rm -rf "$work"
 ```
-
-Findings describe the **installed copies**. If they may be behind the source, suggest `/agentic-library sync`.
