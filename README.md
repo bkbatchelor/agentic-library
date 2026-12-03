@@ -25,12 +25,12 @@ Agentic Library is one skill. Its only job is to manage other skills. It keeps a
 
 Think of the catalog as a `package.json` for agent capabilities. A `package.json` is the file that lists the packages a JavaScript project uses. The difference is what the list holds. Instead of packages, the catalog lists skills, agents, prompts, and MCP servers. Instead of a public registry, which is a public list of packages, the catalog points to your own private GitHub repos and local paths.
 
-**This is a pure agent application.** It has no scripts, no command-line tools, no dependencies, and no build tools. The whole application is written in `SKILL.md`, a file of instructions, plus a set of cookbook guides that teach the agent what to do. The agent is the runtime, the program that runs those instructions. This matters because:
+**This is a pure agent application.** It has no scripts, command-line tool, or build step of its own. It uses tools such as `git`, and `audit` needs a few more (see Prerequisites). The whole application is written in `SKILL.md`, a file of instructions, plus a set of cookbook guides that teach the agent what to do. The agent is the runtime, the program that runs those instructions. This matters because:
 
 - Any agent harness that reads skill files can run it. A harness is the app an agent runs in, such as Claude Code or Pi.
 - You change its behavior by editing Markdown, a plain-text format. You do not edit code.
 - You can extend, fork (copy and change), and adapt the skill right away.
-- An orchestrator agent, one that coordinates other agents, can chain agentic-library commands. It needs no extra tools.
+- An orchestrator agent, one that coordinates other agents, can chain agentic-library commands.
 
 ## Why It Exists
 
@@ -109,7 +109,7 @@ For private repos, the system signs in automatically with an SSH key or a `GITHU
 
 **The system also registers MCP servers with the harness.** Installing an MCP entry merges its `mcp.json` file into the harness settings. Claude Code is the default harness. For a global install, the settings file is `~/.claude.json`. For a project install, it is `./.mcp.json`. The server is listed under `mcpServers.<name>`. The merge runs in the background, so the server is ready after you restart. Removing an MCP entry unregisters it.
 
-**The system links skills into Claude Code automatically.** Installed skills live in `~/.agents/skills/<name>/`. With `--project`, they live in `.agents/skills/<name>/` instead. The `use` command creates a symlink (a shortcut that points to another folder) at `~/.claude/skills/<name>`, or at `.claude/skills/<name>` for a project. The symlink points to the installed copy. After a restart, Claude Code lists the skill as a slash command, a command you type that starts with `/`. The `/<name>` form is the result. An existing real folder at that path is never overwritten. The `remove` command deletes the symlink along with the skill. Installs to a folder you choose yourself are not linked.
+**The system links skills into Claude Code automatically.** Installed skills live in `~/.agents/skills/<name>/`. With `--project`, they live in `.agents/skills/<name>/` instead. The `use` command creates a symlink (a shortcut that points to another folder) at `~/.claude/skills/<name>`, or at `.claude/skills/<name>` for a project. The symlink points to the installed copy. After a restart, Claude Code lists the skill as a slash command, a command you type that starts with `/`. The `/<name>` form is the result. An existing real folder at that path is never overwritten. An existing symlink is replaced, even one that points to your own working copy ([issue #28](https://github.com/bkbatchelor/agentic-library/issues/28)), so check it before you run `use`. The `remove` command deletes the symlink along with the skill. Installs to a folder you choose yourself are not linked.
 
 ### Typed Dependencies
 
@@ -127,6 +127,7 @@ The system pulls dependencies first. It also pulls the dependencies of each depe
 - **git**, the version-control tool. You need it to clone the library (copy a repo to your computer) and to pull sources.
 - **gh** (optional, but required for `audit`), the GitHub command-line tool. It helps with forking (making your own copy of a repo on GitHub), cloning, and private repo access. Install it with `brew install gh`, where `brew` is Homebrew, a package manager for macOS and Linux. You can also follow the [gh docs](https://cli.github.com).
 - **GitHub SSH key or `GITHUB_TOKEN`**, for private repos. You do not need these if you sign in with `gh auth login`.
+- **For `audit --check` only:** the `skill-audit` skill, SkillEvaluator (the program that runs its checks), and Python 3. The `skill-audit` instructions explain how to install SkillEvaluator.
 
 ## Installation
 
@@ -187,7 +188,7 @@ Open `~/.agents/skills/agentic-library/SKILL.md` and find the `## Variables` sec
 - **LIBRARY_REPO_URL**: `https://github.com/yourname/agentic-library.git`
 ```
 
-You only need to change `LIBRARY_REPO_URL`. The other two variables, `LIBRARY_YAML_PATH` and `LIBRARY_SKILL_DIR`, are correct by default if you cloned to `~/.agents/skills/agentic-library/`.
+You only need to change `LIBRARY_REPO_URL`. The other variables, `LIBRARY_YAML_PATH`, `LIBRARY_SKILL_DIR`, and `HISTORY_PATH`, are correct by default if you cloned to `~/.agents/skills/agentic-library/`.
 
 ### 4. Verify
 
@@ -262,22 +263,43 @@ Point `add` at a repo. You can give it `owner/repo`, a repo URL, or a `tree/` UR
 
 ### Audit what you own
 
-`audit` lists the installed items whose source repo you own or maintain. Your role comes from GitHub, so you need `gh` and must be signed in. For a local source, you must own the file.
+`audit` lists the items you own or maintain, and tells you whether each one is installed. To own or maintain a GitHub source, your role on its repo must be `ADMIN` or `MAINTAIN`. For a local source, you must own the file.
+
+Before you start, sign in to GitHub with `gh auth login`. Then run one of these:
 
 ```
-/agentic-library audit            # installed items
+/agentic-library audit            # installed items, global and project
 /agentic-library audit --all      # also items that are not installed
 /agentic-library audit -p         # this project only (-g for global only)
 /agentic-library audit --check    # also check the installed skills
 ```
 
-`--check` needs the `skill-audit` skill. It checks copies of your installed skills and writes a report page under `~/.agents/skills-reports/`.
+You see a table with each item's name, type, status, scope, source repo, your role, and a date. Below it, a count shows how many items were left out and why:
 
-Dates come from `history.jsonl`, a file on your machine that records each install and removal. Items installed before it existed show `unknown`.
+- **no role**: you do not own or maintain the source.
+- **could not check**: your role could not be confirmed.
+
+`--all` does not show other people's items. If `gh` is missing or you are not signed in, `audit` stops with an error when your list has GitHub sources.
+
+#### Install dates
+
+Dates come from `history.jsonl`, a file on your machine. `use`, `update`, and `remove` add a line to it. Items installed before the file existed show `unknown`. Git ignores the file, so it is never shared.
+
+#### Check your skills with `--check`
+
+`--check` runs the `skill-audit` skill on copies of the installed skills in your list. It does not check agents, prompts, or MCP servers, and it does not change your installed skills.
+
+1. Install the checker: `/agentic-library use skill-audit`. It must be in your catalog.
+2. Restart your agent.
+3. Run `/agentic-library audit --check`.
+
+The report is saved in a dated folder under `~/.agents/skills-reports/`. It also covers your agent settings, not only your skills.
+
+**Cost and privacy:** if an OpenRouter key is set, two extra checks send the copied skill files to OpenRouter, a paid online AI service. Without a key, those two checks are skipped.
 
 ## Commands
 
-> **Permissions Note:** `push` writes to an item's source repo. Only owners and maintainers of that repo can push directly. Everyone else must open a merge request (pull request). `add` and `remove` only edit your local `library.yaml`.
+> **Permissions Note:** `push` writes to an item's source repo. Only owners and maintainers of that repo can push directly. Everyone else must open a merge request (pull request). `add` and `remove` only edit your local `library.yaml`. `audit` changes neither your catalog nor your installed items.
 
 | Command                     | What It Does                                               | Permissions |
 | --------------------------- | ---------------------------------------------------------- | ----------- |
@@ -314,6 +336,8 @@ The skill folder has this layout:
         update.md
         search.md
         audit.md
+    docs/                     # Design documents
+    images/                   # Pictures used in this README
     README.md                 # This file
 ```
 
