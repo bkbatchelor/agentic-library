@@ -1,0 +1,21 @@
+# Accepted PII findings. Pass with --pii-waivers.
+version: 1
+waivers:
+  - id: PII-001
+    category: emails
+    file: SKILL.md
+    line: 15
+    evidence_sha256: 4771f42cf2abaa1fb9697af3925c3bc0924ceac5e724f00f1762833b075cfa14
+    reason: False positive; this is the SSH user and host of a Git clone URL, not an email address
+    owner: bkbatchelor
+    created: 2026-12-03
+    expires: 2027-12-01
+  - id: PII-002
+    category: emails
+    file: cookbook/use.md
+    line: 103
+    evidence_sha256: 4771f42cf2abaa1fb9697af3925c3bc0924ceac5e724f00f1762833b075cfa14
+    reason: False positive; this is the SSH user and host of a Git clone URL, not an email address
+    owner: bkbatchelor
+    created: 2026-12-03
+    expires: 2027-12-01

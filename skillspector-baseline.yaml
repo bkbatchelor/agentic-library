@@ -1,0 +1,20 @@
+# Accepted SkillSpector findings. Pass with --skillspector-baseline.
+version: 2
+scanner_version: 2.13.6
+rules: []
+fingerprints:
+- hash: sha256:088db34133fb49215c90ab2564eebcecef930bfce4a4d24d82c011620bf10fe8
+  rule_id: AS2
+  file: SKILL.md
+  reason: 'Intended: registering an MCP server needs the entry''s mcp.json, which the user chose to install.
+    Reviewed for issue #30.'
+- hash: sha256:6a17a84ad9b71d5b5259aa892f5a8ebb6749d8fa145f7824d1b8e09f3a8e54f7
+  rule_id: AS2
+  file: cookbook/README.md
+  reason: 'Intended: registering an MCP server needs the entry''s mcp.json, which the user chose to install.
+    Reviewed for issue #30.'
+- hash: sha256:09710ea5343d3de659f9039948c7c73f38875bb77fde576ef5ca02c57417c8ce
+  rule_id: AS2
+  file: cookbook/use.md
+  reason: 'Intended: registering an MCP server needs the entry''s mcp.json, which the user chose to install.
+    Reviewed for issue #30.'
