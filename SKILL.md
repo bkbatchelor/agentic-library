@@ -1,6 +1,6 @@
 ---
 name: agentic-library
-description: Private skill distribution system. Use when the user wants to install, use, add, push, remove, sync, update, list, or search for skills, agents, prompts, or MCP servers from their private agentic-library catalog. Triggers on /agentic-library commands or mentions of agentic-library, skill distribution, agentic management, or MCP servers.
+description: Private skill distribution system. Use when the user wants to install, use, add, push, remove, sync, update, list, search, or audit for skills, agents, prompts, or MCP servers from their private agentic-library catalog. Triggers on /agentic-library commands or mentions of agentic-library, skill distribution, agentic management, or MCP servers.
 argument-hint: <command or prompt> <name or details>
 ---
 
@@ -15,6 +15,7 @@ A meta-skill for private-first distribution of agentics (skills, agents, prompts
 - **LIBRARY_REPO_URL**: `git@github.com:bkbatchelor/agentic-library.git`
 - **LIBRARY_YAML_PATH**: `~/.agents/skills/agentic-library/library.yaml`
 - **LIBRARY_SKILL_DIR**: `~/.agents/skills/agentic-library/`
+- **HISTORY_PATH**: `~/.agents/skills/agentic-library/history.jsonl`
 
 ## How It Works
 
@@ -40,6 +41,21 @@ Agentic Library is a catalog of references to your agentics. The `library.yaml` 
   ```
 - **No commit or push.** Catalog changes stay on this machine. To use the same entries on another device, run `add` there.
 
+## The History Log
+
+`history.jsonl` records installs and uninstalls for `audit`. Like `library.yaml` it is local, gitignored and never committed or pushed. It is **append-only**: never edit or delete lines.
+
+`use`, `update` and `remove` append one line per item and scope, only after the change succeeded (dependencies included):
+```bash
+printf '{"time":"%s","event":"%s","name":"%s","type":"%s","scope":"%s","commit":"%s","source":"%s"}\n' \
+  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" <event> <name> <type> <scope> "<commit>" "<source>" >> <HISTORY_PATH>
+```
+- `event`: `install` (`use`, including a refresh), `update` (`update`), `uninstall` (`remove`, when a local copy is deleted)
+- `type`: `skill`, `agent`, `prompt` or `mcp`
+- `scope`: `global`, `project` or `custom`
+- `commit`: the pulled commit, or empty for local sources and uninstalls
+- `source`: the catalog `source`, kept so `audit` can still check permission after the entry is removed
+
 ## Commands
 
 > **Permissions Note:** `push` writes to an item's source repository, so only owners and maintainers of that repository may push directly; everyone else must submit a merge request (pull request). `add` and `remove` only edit your local `library.yaml`.
@@ -55,6 +71,7 @@ Agentic Library is a catalog of references to your agentics. The `library.yaml` 
 | `/agentic-library sync`             | Check installed items for upstream updates (read-only) |
 | `/agentic-library update <name\|--all>` | Pull the newest upstream version of installed items |
 | `/agentic-library search <keyword>` | Find entries by keyword                  |
+| `/agentic-library audit [-g\|-p] [--all] [--check]` | Report on items you own or maintain |
 
 ## Cookbook
 
@@ -72,6 +89,7 @@ Each command has a detailed step-by-step guide. **Read the relevant cookbook fil
 | sync    | [cookbook/sync.md](cookbook/sync.md)       | User wants to know which installed items are outdated        |
 | update  | [cookbook/update.md](cookbook/update.md)   | User wants the newest upstream version of one or all items   |
 | search  | [cookbook/search.md](cookbook/search.md)   | User is looking for an item but doesn't know the exact name  |
+| audit   | [cookbook/audit.md](cookbook/audit.md)     | User wants to audit the items they own or maintain           |
 
 **When a user invokes a `/agentic-library` command, read the matching cookbook file first, then execute the steps.**
 

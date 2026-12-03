@@ -20,6 +20,7 @@ Each add example covers: type detection, source validation, dependency parsing, 
 - [Combining Types in One Request](#combining-types-in-one-request)
 - [Remove an Entry from the Catalog](#remove-an-entry-from-the-catalog)
 - [Push Changes to the Source](#push-changes-to-the-source)
+- [Audit Your Items](#audit-your-items)
 
 ## Install on a New Device
 
@@ -573,3 +574,28 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 
 **Result:**
 - Local copy pushed to `/path/to/projects/tools/agents/video-processor/AGENT.md`
+
+## Audit Your Items
+
+### Example: Audit everything you own, and check the installed skills
+
+**User says:**
+> /agentic-library audit --all --check
+
+**Steps:** (see [cookbook/audit.md](audit.md))
+1. Catalog and `history.jsonl` read; install status checked on disk
+2. Permission asked once per source repo; `firecrawl` is excluded because the role is `READ`
+3. Listing shown:
+
+| Name | Type | Status | Scope | Source repo | Your role | Date |
+|------|------|--------|-------|-------------|-----------|------|
+| grill-me | skill | installed | global | org/repo | ADMIN | unknown |
+| video-processor | agent | uninstalled | - | ~/tools/agents | file owner | never |
+
+`Shown: 2   Excluded: 1 (no role: 1, could not check: 0)`
+
+4. `grill-me` copied to a temporary git repo and checked with `skill-audit`; the agent is listed as not checked
+
+**Result:**
+- Report path under `~/.agents/skills-reports/`
+- Nothing installed, removed or changed

@@ -53,6 +53,8 @@ rm -rf "$tmp_dir"
 - Skills: re-verify the `.claude/skills/<name>` symlink as in `use` step 7 (never replace a real folder).
 - MCP: only the files are refreshed; the harness registration is unchanged.
 
+Then append an `update` line to `history.jsonl` for each item updated (see *The History Log* in `SKILL.md`). Skipped and failed items get no line.
+
 ### 7. Resolve Dependencies
 If an updated entry has `requires`, check each dependency is installed; install missing ones with the `use` steps. Process dependencies first.
 

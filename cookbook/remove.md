@@ -61,6 +61,8 @@ If the user confirmed local deletion:
   fi
   ```
 
+- After the copy is deleted, append an `uninstall` line to `history.jsonl` (see *The History Log* in `SKILL.md`). Take `source` from the entry as it was before step 4. If no copy was deleted, add no line
+
 ### 6. Unregister MCP from the Harness
 If the type is `mcp`, also remove the server from the harness config for the resolved scope:
 - **Global** (default) → delete the `mcpServers.<name>` key from `~/.claude.json`
