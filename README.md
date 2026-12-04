@@ -4,7 +4,7 @@ Agentic Library is a skill that manages other skills. It shares your private age
 
 **1-minute overview** (unmute for sound)
 
-https://github.com/user-attachments/assets/68a0f006-a7f5-4f51-a50e-cee9bdb36178
+https://github.com/user-attachments/assets/6cd0535c-7ec9-4654-8469-e103cd226f5c
 
 Here is what each term means:
 
