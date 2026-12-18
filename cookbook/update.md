@@ -29,6 +29,8 @@ new_commit=$(git -C "$tmp_dir" rev-parse HEAD)
 ```
 Confirm the file referenced by `source` still exists in the clone. If it was moved or deleted upstream, report `failed: source file no longer exists upstream` and leave the installed copy alone.
 
+For an `mcp` entry, check the new `mcp.json` for literal secrets as in `use` step 5 (see *Harness Configuration Sync* in `SKILL.md`). If a value is rejected, report `failed: literal secret in mcp.json (keys: <names>)`, leave the installed copy alone, and skip the history line. Never print the value.
+
 ### 4. Show What Changed
 Compare the installed copy with the new upstream directory and summarize it for the user:
 ```bash
@@ -50,8 +52,7 @@ echo "{\"commit\": \"$new_commit\", \"repo\": \"<org>/<repo>\", \"branch\": \"<b
 rm -rf "$tmp_dir"
 ```
 - Agents and prompts are single files: copy just the file, as in `use`.
-- Skills: re-verify the `.claude/skills/<name>` symlink as in `use` step 7 (never replace a real folder or a link pointing outside `.agents/skills/`).
-- MCP: only the files are refreshed; the harness registration is unchanged.
+- Harness wiring: read `harnesses:` and run `use` steps 7 and 8 for the item, with the same handling for a missing key or an empty list. Skills get their symlink re-verified (never replace a real folder or a link pointing outside `.agents/skills/`). MCP servers are registered or refreshed in each selected harness, after the backup and parse check. For `--all`, also run steps 7 and 8 for items that were already up to date, so a harness selected after the install gets wired.
 
 Then append an `update` line to `history.jsonl` for each item updated (see *The History Log* in `SKILL.md`). Skipped and failed items get no line.
 
@@ -71,4 +72,4 @@ If an updated entry has `requires`, check each dependency is installed; install 
 
 Updated: X   Current: Y   Skipped: Z   Failed: W
 ```
-Remind the user to **restart Claude Code** if any skill changed.
+Remind the user to **restart each selected harness** if any skill changed.

@@ -50,6 +50,8 @@ Resolve the scope **before** installing anything (including dependencies):
 
 ### 5. Fetch from Source
 
+**Check MCP entries first.** If the type is `mcp`, read the source `mcp.json` (the cloned temp copy, or the local source file) and apply the secrets check from *Harness Configuration Sync* in `SKILL.md` **before copying anything to the target**. If a value is rejected, delete any temp clone, copy nothing, record no `history.jsonl` line, and tell the user which keys to change to `${VAR}` references. Never print the value.
+
 **If source is a local path** (starts with `/` or `~`):
 - Resolve `~` to the home directory
 - Get the parent directory of the referenced file
@@ -110,8 +112,13 @@ Resolve the scope **before** installing anything (including dependencies):
 
 **Record the install:** append an `install` line to `history.jsonl` (see *The History Log* in `SKILL.md`), for this item and for each dependency installed.
 
-### 7. Link Skill into Claude Code
-If the type is `skill`, link the installed copy into the Claude Code skills folder for the scope resolved in step 4 so the harness can find it. `.agents/skills/` stays the one real install location; `.claude/skills/<name>` is only a symlink to it. Skip this step for agents, prompts, and MCP servers.
+### 7. Link Skill into Selected Harnesses
+Read `harnesses:` in `library.yaml`.
+- **Key missing** (older catalog): tell the user the catalog has no harness selection and offer to run `/agentic-library scan` now. If they accept, run it, then continue with the saved list. If they decline, skip steps 7 and 8.
+- **List empty:** skip steps 7 and 8, wire nothing, and tell the user to run `/agentic-library scan`.
+- Never assume a default harness.
+
+If the type is `skill`, and `claude-code` is selected, link the installed copy into the Claude Code skills folder for the scope resolved in step 4 so the harness can find it. For any other selected harness there is no wiring yet: say so and give the manual steps. `.agents/skills/` stays the one real install location; `.claude/skills/<name>` is only a symlink to it. Skip this step for agents, prompts, and MCP servers.
 
 | Install scope | Real copy | Symlink |
 |---|---|---|
@@ -149,18 +156,21 @@ If the type is `skill`, link the installed copy into the Claude Code skills fold
 - If it printed a warning, the install still succeeded, but tell the user that Claude Code loads what is already at `$link`, **not** the copy just installed, and where each one is. Change the link only if they ask
 - Report both the install path and the link path (or why linking was skipped). Tell the user to **restart Claude Code** so it lists the skill as `/<name>`
 
-### 8. Register MCP with the Harness
-If the type is `mcp`, register the server with the active agent harness so it is actually loaded, using the scope resolved in step 4. Claude Code is the default harness:
-- Read the installed `mcp.json` — it holds a single server definition in Claude Code's format (`{"type": "stdio", "command": "...", "args": [...], "env": {...}}` or `{"type": "http", "url": "..."}`)
+### 8. Register MCP with Selected Harnesses
+If the type is `mcp`, register the server with each selected harness so it is actually loaded, using the scope resolved in step 4. Only `claude-code` has registration today:
+- Read the installed `mcp.json` (in the configured MCP dir; `~/.agents/mcp/<name>/` or `.agents/mcp/<name>/` by default). It was already checked for literal secrets in step 5. Never print a secret value
+- Check the harness config file parses. If it does not, stop and report it; never edit a file that does not parse
+- Back up the config file first, as described under *Backups* in `SKILL.md` (a `0600` copy in `~/.agents/backups/`, never inside a project folder)
+- It holds a single server definition in Claude Code's format (`{"type": "stdio", "command": "...", "args": [...], "env": {...}}` or `{"type": "http", "url": "..."}`)
 - **Global install** (default) → merge it into `~/.claude.json` under `mcpServers.<name>`, preserving existing keys
 - **Project install** (`--project` / `-p`) → merge it into `./.mcp.json` under `mcpServers.<name>` (create the file as `{"mcpServers": {}}` if it doesn't exist), preserving existing keys
-- For any other harness, skip the merge and tell the user how to register the server manually
+- For any other selected harness, skip the merge and tell the user how to register the server manually
 - Tell the user to **restart the harness** for the new MCP server to load
 
 ### 9. Confirm
 Tell the user:
 - What was installed, which scope was used, and where — e.g. `Installed <name> globally → ~/.agents/skills/<name>` or `Installed <name> for this project → .agents/skills/<name>`
-- For skills, the `.claude/skills/<name>` symlink path (or why it was skipped) and to restart Claude Code
+- For skills, each selected harness's link path (or why it was skipped, or that no wiring exists yet) and to restart that harness
 - Any dependencies that were also installed
 - If this was a refresh (overwrite), mention that
 - For MCP entries, that the server was registered with the harness (and to restart)

@@ -51,13 +51,16 @@ chmod 444 library.yaml
 ```
 The catalog is local to this machine. It is never committed or pushed; `add` and `remove` unlock it, edit it, and lock it again.
 
-### 6. Verify Installation
+### 6. Choose Harnesses
+Run the steps in [scan.md](scan.md). It reports which harnesses are installed and saves your selection in the `harnesses:` list of `library.yaml`. No harness is the default, so this step is not optional: until a harness is selected, installs go into `.agents/` and no harness is wired.
+
+### 7. Verify Installation
 - Confirm SKILL.md exists at `<LIBRARY_SKILL_DIR>/SKILL.md`
 - Confirm library.yaml exists at `<LIBRARY_SKILL_DIR>/library.yaml` and is read-only (`test ! -w library.yaml`)
 - Confirm `git status` does not list `library.yaml` (it is gitignored)
 - Confirm the `/agentic-library` command is now available
 
-### 7. Done
+### 8. Done
 Tell the user:
 - Agentic Library is now globally available
 - `/agentic-library list` will show the catalog (empty by default); `library.yaml` is local to this machine

@@ -193,14 +193,15 @@ Tip: Try broader keywords or run /agentic-library list to see the full catalog.
 1. Catalog checked: local `library.yaml` exists (no `git pull` needed)
 2. Entry found: `github` in `agentic-library.mcp`
 3. Dependencies: none
-4. Target directory: "globally" → `--global` → `~/.claude/mcp/` for MCP
-5. Fetched from GitHub source: temp clone, copied `mcp/github/` → `~/.claude/mcp/github/`, temp dir cleaned up
-6. Verified: `~/.claude/mcp/github/mcp.json` exists
-7. Registered with the harness: the installed `mcp.json` (`{"type": "stdio", "command": "...", "args": [...]}`) was merged into `~/.claude.json` under `mcpServers.github`, preserving existing keys
+4. Target directory: "globally" → `--global` → `~/.agents/mcp/` for MCP
+5. Fetched from GitHub source: temp clone, copied `mcp/github/` → `~/.agents/mcp/github/`, temp dir cleaned up
+6. Verified: `~/.agents/mcp/github/mcp.json` exists
+7. Registered with the selected harness (`claude-code` is in `harnesses:`): the installed `mcp.json` (`{"type": "stdio", "command": "...", "args": [...]}`) was merged into `~/.claude.json` under `mcpServers.github`, preserving existing keys
 
 **Result:**
-- `Installed github globally → ~/.claude/mcp/github`
+- `Installed github globally → ~/.agents/mcp/github`
 - Server registered with Claude Code — restart the harness for it to load
+- If `harnesses:` were empty, the install would stop at step 6 and tell the user to run `/agentic-library scan`
 
 ## Add a Skill from Another GitHub Repo
 
@@ -272,7 +273,7 @@ Up to date: 1   Outdated: 1   Unknown: 1   Failed: 0
 Updated: 1   Current: 0   Skipped: 0   Failed: 0
 
 **Result:**
-- `grill-me` is on the newest version; restart Claude Code to pick it up
+- `grill-me` is on the newest version; restart each selected harness to pick it up
 
 ### Example: Update everything
 
@@ -404,7 +405,7 @@ Updated: 1   Current: 0   Skipped: 0   Failed: 0
 
 ## Add an MCP Server
 
-MCP entries are validated more strictly than the other types: `mcp.json` must be a single well-formed MCP server object in Claude Code's format (`stdio`: `command` string with optional `args`/`env`; `http`/`sse`: `url` required).
+MCP entries are validated more strictly than the other types: `mcp.json` must be a single well-formed MCP server object in the `mcpServers.<name>` format (`stdio`: `command` string with optional `args`/`env`; `http`/`sse`: `url` required). `env` and `headers` values must be variable references such as `${TOKEN}`; a literal secret is rejected.
 
 ### Example: Local MCP server
 
@@ -517,7 +518,7 @@ MCP entries are validated more strictly than the other types: `mcp.json` must be
 3. Confirmed with user
 4. Dependency check: no other entries reference `mcp:github`
 5. Entry removed from `agentic-library.mcp`
-6. Unregistered from the harness: no scope flag → global (default), so deleted the `mcpServers.github` key from `~/.claude.json`
+6. Unregistered from the selected harness (`claude-code`): no scope flag → global (default), so deleted the `mcpServers.github` key from `~/.claude.json`
 7. User restarts the harness for the removal to take effect
 
 **Result:**
