@@ -53,7 +53,7 @@ If the user confirmed local deletion:
   ```bash
   rm -rf <target_directory>/<name>
   ```
-- For skills, if `claude-code` is selected, also delete the Claude Code symlink for the same scope (`~/.claude/skills/<name>` for global, `.claude/skills/<name>` for project), but **only if it is a symlink pointing into `.agents/skills/`**. Leave real folders and links pointing elsewhere alone, and tell the user:
+- For skills, also delete the Claude Code symlink for the same scope, **whether or not `claude-code` is still selected** (`~/.claude/skills/<name>` for global, `.claude/skills/<name>` for project), but **only if it is a symlink pointing into `.agents/skills/`**. Leave real folders and links pointing elsewhere alone, and tell the user:
   ```bash
   link=~/.claude/skills/<name>   # or .claude/skills/<name> for project scope
   if [ -L "$link" ] && case "$(readlink "$link")" in *.agents/skills/*) true;; *) false;; esac; then
@@ -64,9 +64,9 @@ If the user confirmed local deletion:
 - After the copy is deleted, append an `uninstall` line to `history.jsonl` (see *The History Log* in `SKILL.md`). Take `source` from the entry as it was before step 4. If no copy was deleted, add no line
 
 ### 6. Unregister MCP from the Harness
-If the type is `mcp` and `claude-code` is selected, also remove the server from its config for the resolved scope:
-- **Global** (default) → delete the `mcpServers.<name>` key from `~/.claude.json`
-- **Project** → delete the `mcpServers.<name>` key from `./.mcp.json`
+If the type is `mcp`, also remove the server from the harness config for the resolved scope, **whether or not `claude-code` is still selected** (cleanup follows what exists, so a server whose files are gone does not keep loading). Check the file parses and back it up first, as described under *Backups* in `SKILL.md`:
+- **Global** (default) → delete the `mcpServers.<name>` key from `~/.claude.json` if present
+- **Project** → delete the `mcpServers.<name>` key from `./.mcp.json` if present
 - For any other selected harness, skip this step and tell the user to remove the server manually
 - Tell the user to **restart the harness** for the removal to take effect
 

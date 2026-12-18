@@ -210,10 +210,16 @@ No harness and no model provider is the default. Every harness reads from or lin
 The `harnesses:` list in `library.yaml` holds the harnesses this library addresses. Ids: `pi`, `hermes`, `opencode`, `antigravity`, `codex`, `claude-code`. The list is per machine and applies to both global and project installs.
 
 - **Choosing:** run `/agentic-library scan` (also offered at the end of `install`). It reports which harnesses are installed, then asks which to address. See [cookbook/scan.md](cookbook/scan.md). The scan only reads, and it never prints, stores or sends keys or other secrets.
-- **Empty or missing list:** items still install into `.agents/`. Skip all harness wiring and tell the user to run `/agentic-library scan`. Never fall back to a default harness.
+- **Empty list:** items still install into `.agents/`. Skip all harness wiring and tell the user to run `/agentic-library scan`. Never fall back to a default harness.
+- **Missing `harnesses:` key** (a catalog made before harness selection existed): before wiring, tell the user plainly that the catalog has no harness selection, and offer to run `scan` now. If they decline, install into `.agents/` and skip wiring. Do not guess a harness.
 - **Wiring:** after an install, update, remove or sync, apply the wiring that exists for each selected harness (below). For a selected harness with no wiring yet, say so and tell the user how to link or register the item by hand.
 - **Never overwrite** a real file or folder in a harness's directory. Report a conflict and skip.
 - **Unticking** a harness stops future wiring and removes nothing. Removing existing links is a separate step the user must confirm.
+- **Cleanup follows what exists, not the selection.** `remove` always deletes a skill symlink that points into `.agents/skills/` and always deletes the item's own `mcpServers.<name>` key where one exists, even if that harness has since been unticked. Otherwise a removed item would stay loaded.
+
+### Upgrading an older catalog
+
+`git pull` never changes your local `library.yaml`, so an older catalog keeps its own `default_dirs`. The `default_dirs` in `library.yaml` always wins over the template. If its `mcp` entries still say `.claude/mcp/` or `~/.claude/mcp/`, new MCP installs go there. To move to the new default, change them to `.agents/mcp/` and `~/.agents/mcp/`. Nothing is moved automatically. `list`, `sync`, `update` and `remove` also look in the old MCP folders (`~/.claude/mcp/`, `.claude/mcp/`) when an item is not found in the configured one.
 
 | Harness id | Wiring today |
 | --- | --- |
@@ -237,7 +243,9 @@ When you run `/agentic-library remove <mcp-name>`, delete the server's key from 
 
 The `<mcp_dir>/<name>/` folder is the library's own copy of the server definition. No harness reads it directly — a server only loads once it is registered in that harness's config.
 
-**Secrets:** `mcp.json` must not contain literal secrets. Values under `env` and `headers` must be variable references (for example `${GITHUB_TOKEN}`). If a value looks like a literal key or token, stop and tell the user to replace it with a reference. Never print a secret value.
+**Backups:** before changing a harness config file (`~/.claude.json` or `./.mcp.json`), copy it to `~/.agents/backups/<file name>.<UTC timestamp>`. Create that folder with `chmod 700` and the copy with `chmod 600`. Never put a backup inside a project folder, where it could be committed. Never print its contents. Keep the newest three backups per file and delete older ones. Do this before the merge, and never edit a config file that does not parse.
+
+**Secrets:** `mcp.json` must not contain literal secrets. A value passes if it contains a variable reference `${NAME}` (`NAME` matches `[A-Za-z_][A-Za-z0-9_]*`), for example `${GITHUB_TOKEN}`. A value is **rejected** when it has no reference and either (a) its key under `env` or `headers` contains `key`, `token`, `secret`, `password`, `credential`, `auth` or `bearer` (any case), or (b) it starts with a known token prefix (`sk-`, `ghp_`, `github_pat_`, `xox`, `AKIA`, `AIza`) or is an unbroken run of 24 or more letters, digits, `-` or `_`. Other literals, such as `NODE_ENV=production`, are allowed. Run this check **before copying anything** (in `use` step 5 and `update` step 3). On failure, copy nothing, write no `history.jsonl` line, and report the key names only. Never print a secret value.
 
 ## Library Repo Sync
 

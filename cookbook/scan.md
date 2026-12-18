@@ -15,7 +15,7 @@ No harness is the default. The scan checks for **harnesses only**, not model pro
 | Harness id | Name | Commands (`command -v`) | Config folders / files (exists only) | Desktop entry (file name only) |
 |---|---|---|---|---|
 | `pi` | Pi | `pi` | `~/.pi/` | — |
-| `hermes` | Hermes Agent | `hermes` | `~/.hermes/` | `hermes*.desktop` |
+| `hermes` | Hermes Agent | `hermes` | `~/.hermes/` | `hermes*.desktop` (may be a web UI only) |
 | `opencode` | OpenCode | `opencode` | `~/.config/opencode/`, `~/.local/share/opencode/` | — |
 | `antigravity` | Antigravity | `antigravity`, `agy` | `~/.gemini/antigravity/`, `~/.config/Antigravity/` | `antigravity*.desktop` |
 | `codex` | Codex | `codex` | `~/.codex/` | `*codex*.desktop` |
@@ -23,7 +23,7 @@ No harness is the default. The scan checks for **harnesses only**, not model pro
 
 Desktop entries live in `~/.local/share/applications/` and `/usr/share/applications/`. On macOS also check `/Applications/` for an app named after the harness.
 
-A harness is **found** if at least one signal matches. Report every signal that matched, so the user can judge the finding.
+A harness is **found** if its command or a config folder/file matches. A desktop entry alone is only **possible**: it can belong to a different app (Claude Desktop, a web UI), so report it as `possible (desktop entry only)`, and do not call the harness found. Report every signal that matched, so the user can judge the finding.
 
 ## Steps
 
@@ -32,7 +32,7 @@ For each row, run only existence tests:
 ```bash
 command -v <command>                      # prints the path if found
 [ -e <path> ] && echo "<path>"            # config folders and files
-ls ~/.local/share/applications /usr/share/applications 2>/dev/null | grep -i '<pattern>'   # file names only
+ls ~/.local/share/applications/<glob> /usr/share/applications/<glob> 2>/dev/null   # shell glob such as *claude*.desktop; file names only
 ```
 Do not print file contents. Do not follow a folder into its files.
 
@@ -47,7 +47,7 @@ Show one row per harness. Never show anything that came from inside a config fil
 | Pi | yes | command /usr/bin/pi; folder ~/.pi/ |
 | Hermes Agent | yes | command ~/.local/bin/hermes; folder ~/.hermes/ |
 | OpenCode | yes | command /usr/bin/opencode; folder ~/.config/opencode/ |
-| Antigravity | no | — |
+| Antigravity | possible | desktop entry antigravity.desktop only |
 | Codex | yes | folder ~/.codex/ |
 | Claude Code | yes | command claude; folder ~/.claude/ |
 
