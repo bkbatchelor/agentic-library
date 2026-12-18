@@ -29,7 +29,7 @@ Think of the catalog as a `package.json` for agent capabilities. A `package.json
 
 **This is a pure agent application.** It has no scripts, command-line tool, or build step of its own. It uses tools such as `git`, and `audit` needs a few more (see Prerequisites). The whole application is written in `SKILL.md`, a file of instructions, plus a set of cookbook guides that teach the agent what to do. The agent is the runtime, the program that runs those instructions. This matters because:
 
-- Any agent harness that reads skill files can run it. A harness is the app an agent runs in, such as Claude Code or Pi.
+- Any agent harness that reads skill files can run it. A harness is the app an agent runs in, such as Claude Code, OpenCode or Pi. No harness is the default.
 - You change its behavior by editing Markdown, a plain-text format. You do not edit code.
 - You can extend, fork (copy and change), and adapt the skill right away.
 - An orchestrator agent, one that coordinates other agents, can chain agentic-library commands.
@@ -67,8 +67,12 @@ default_dirs:
     - project: .agents/commands/
     - global: ~/.agents/commands/
   mcp:
-    - project: .claude/mcp/
-    - global: ~/.claude/mcp/
+    - project: .agents/mcp/
+    - global: ~/.agents/mcp/
+
+harnesses:
+  - opencode
+  - claude-code
 
 agentic-library:
   skills:
@@ -105,9 +109,11 @@ The source points to one specific file: `SKILL.md`, `AGENT.md`, a prompt file, o
 
 For private repos, the system signs in automatically with an SSH key or a `GITHUB_TOKEN`. A private repo is one that only approved people can see. An SSH key is a key file on your computer that proves who you are to GitHub. A `GITHUB_TOKEN` is a password-style value that gives access to GitHub.
 
-**The system also registers MCP servers with the harness.** Installing an MCP entry merges its `mcp.json` file into the harness settings. Claude Code is the default harness. For a global install, the settings file is `~/.claude.json`. For a project install, it is `./.mcp.json`. The server is listed under `mcpServers.<name>`. The merge runs in the background, so the server is ready after you restart. Removing an MCP entry unregisters it.
+**You choose which harnesses the library addresses.** Run `/agentic-library scan`. It checks which harnesses are installed, shows what each finding is based on, and saves your choice in the `harnesses:` list of `library.yaml`. The scan only checks that commands and folders exist. It never reads a config file and never shows a key or other secret. Every harness reads from or links to the `.agents/` folders, so none of them is the default.
 
-**The system links skills into Claude Code automatically.** Installed skills live in `~/.agents/skills/<name>/`. With `--project`, they live in `.agents/skills/<name>/` instead. The `use` command creates a symlink (a shortcut that points to another folder) at `~/.claude/skills/<name>`, or at `.claude/skills/<name>` for a project. The symlink points to the installed copy. After a restart, Claude Code lists the skill as a slash command, a command you type that starts with `/`. The `/<name>` form is the result. An existing real folder at that path is never overwritten. A symlink that points somewhere else, such as your own working copy, is also kept. In both cases you get a warning, and Claude Code keeps loading what was already there. The `remove` command deletes the symlink along with the skill. Installs to a folder you choose yourself are not linked.
+**The system registers MCP servers with the selected harnesses.** MCP servers install to `~/.agents/mcp/<name>/` (or `.agents/mcp/<name>/` with `--project`). Today, registration exists for Claude Code only. For a global install, the settings file is `~/.claude.json`. For a project install, it is `./.mcp.json`. The server is listed under `mcpServers.<name>`. The merge runs in the background, so the server is ready after you restart. For any other selected harness, the system tells you how to register the server by hand. Removing an MCP entry unregisters it. An `mcp.json` file must use variable references, such as `${TOKEN}`, for secrets. A literal key is rejected.
+
+**If Claude Code is selected, the system links skills into it.** Installed skills live in `~/.agents/skills/<name>/`. With `--project`, they live in `.agents/skills/<name>/` instead. The `use` command creates a symlink (a shortcut that points to another folder) at `~/.claude/skills/<name>`, or at `.claude/skills/<name>` for a project. The symlink points to the installed copy. After a restart, Claude Code lists the skill as a slash command, a command you type that starts with `/`. The `/<name>` form is the result. An existing real folder at that path is never overwritten. A symlink that points somewhere else, such as your own working copy, is also kept. In both cases you get a warning, and Claude Code keeps loading what was already there. The `remove` command deletes the symlink along with the skill. Installs to a folder you choose yourself are not linked.
 
 ### Typed Dependencies
 
@@ -121,7 +127,7 @@ The system pulls dependencies first. It also pulls the dependencies of each depe
 
 ## Prerequisites
 
-- **Claude Code**, or another agent harness that reads skill files, such as Pi.
+- **An agent harness** that reads skill files, such as Claude Code, OpenCode or Pi. Run `/agentic-library scan` to see which ones you have.
 - **git**, the version-control tool. You need it to clone the library (copy a repo to your computer) and to pull sources.
 - **gh** (optional, but required for `audit`), the GitHub command-line tool. It helps with forking (making your own copy of a repo on GitHub), cloning, and private repo access. Install it with `brew install gh`, where `brew` is Homebrew, a package manager for macOS and Linux. You can also follow the [gh docs](https://cli.github.com).
 - **GitHub SSH key or `GITHUB_TOKEN`**, for private repos. You do not need these if you sign in with `gh auth login`.
@@ -156,7 +162,9 @@ chmod 444 library.yaml
 
 `library.yaml` is gitignored, so Git does not track it. It stays on this machine.
 
-### 2. Configure Claude Code
+### 2. Make the skill visible to your harness
+
+OpenCode, Pi and Codex read `~/.agents/skills/` directly, so they need no extra step. Other harnesses need a link. For Claude Code:
 
 Claude Code loads skills from `~/.claude/skills/` (global) or `.claude/skills/` (project). Create a symlink there that points to the cloned skill:
 
@@ -172,7 +180,7 @@ ln -s ~/.agents/skills/agentic-library .claude/skills/agentic-library
 
 Claude Code then registers the skill as the `/agentic-library` slash command. No command template is needed.
 
-If `/agentic-library` does not appear after you restart Claude Code, check that the symlink exists at the path above.
+If `/agentic-library` does not appear after you restart Claude Code, check that the symlink exists at the path above. For another harness, check where it loads skills from.
 
 ### 3. Configure
 
@@ -190,9 +198,9 @@ You only need to change `LIBRARY_REPO_URL`. The other variables, `LIBRARY_YAML_P
 
 ### 4. Verify
 
-Start a new Claude Code session in any folder. Type `/agentic-library list`. It should run and show an empty catalog.
+Start a new session in your harness, in any folder. Type `/agentic-library scan` to choose your harnesses, then `/agentic-library list`. The list should run and show an empty catalog.
 
-If you see no `/agentic-library` command, check the symlink from step 2, then restart Claude Code.
+If you see no `/agentic-library` command, check step 2, then restart the harness.
 
 ## Quick Start
 
@@ -216,7 +224,7 @@ On any project, on any machine whose catalog has the entry, run:
 /agentic-library use deploy
 ```
 
-This pulls the skill from the source repo into `~/.agents/skills/deploy/` and links it into `~/.claude/skills/deploy`. Claude Code picks it up after a restart. Installs are **global by default**, so every project on this machine can use the skill.
+This pulls the skill from the source repo into `~/.agents/skills/deploy/` and, if Claude Code is selected, links it into `~/.claude/skills/deploy`. Claude Code picks it up after a restart. Installs are **global by default**, so every project on this machine can use the skill.
 
 Scope is where an install lives. Global scope makes it available to every project on the machine. Project scope makes it available only to the current project. To limit the install to the current project, add `-p` (or `--project`):
 
@@ -224,7 +232,7 @@ Scope is where an install lives. Global scope makes it available to every projec
 /agentic-library use deploy -p    # or --project → .agents/skills/deploy/, linked at .claude/skills/deploy
 ```
 
-The `-g` flag, or `--global`, selects global scope on purpose. If you pass both `-g` and `-p`, the command fails. Use one. A custom target path overrides either flag. Dependencies install in the same scope as the item that needs them. MCP servers follow the same rule. Global installs go to `~/.claude/mcp/` and register in `~/.claude.json`. Project installs go to `.claude/mcp/` and register in `./.mcp.json`.
+The `-g` flag, or `--global`, selects global scope on purpose. If you pass both `-g` and `-p`, the command fails. Use one. A custom target path overrides either flag. Dependencies install in the same scope as the item that needs them. MCP servers follow the same rule. Global installs go to `~/.agents/mcp/`. Project installs go to `.agents/mcp/`. If Claude Code is selected, they register in `~/.claude.json` (global) or `./.mcp.json` (project).
 
 ### Push changes back
 
@@ -311,6 +319,7 @@ The report is saved in a dated folder under `~/.agents/skills-reports/`. It also
 | `/agentic-library update <name\|--all>` | Pull the newest upstream version of installed items     | All users   |
 | `/agentic-library search <keyword>` | Find entries by name or description                        | All users   |
 | `/agentic-library audit [-g\|-p] [--all] [--check]` | Report on items you own or maintain | All users (shows only your items) |
+| `/agentic-library scan` | Find installed harnesses (read-only) and choose which ones to address | All users |
 
 ## Architecture
 
@@ -334,6 +343,7 @@ The skill folder has this layout:
         update.md
         search.md
         audit.md
+        scan.md
     docs/                     # Design documents
     README.md                 # This file
 ```

@@ -50,7 +50,7 @@ echo "{\"commit\": \"$new_commit\", \"repo\": \"<org>/<repo>\", \"branch\": \"<b
 rm -rf "$tmp_dir"
 ```
 - Agents and prompts are single files: copy just the file, as in `use`.
-- Skills: re-verify the `.claude/skills/<name>` symlink as in `use` step 7 (never replace a real folder or a link pointing outside `.agents/skills/`).
+- Skills: if `claude-code` is selected, re-verify the `.claude/skills/<name>` symlink as in `use` step 7 (never replace a real folder or a link pointing outside `.agents/skills/`).
 - MCP: only the files are refreshed; the harness registration is unchanged.
 
 Then append an `update` line to `history.jsonl` for each item updated (see *The History Log* in `SKILL.md`). Skipped and failed items get no line.
@@ -71,4 +71,4 @@ If an updated entry has `requires`, check each dependency is installed; install 
 
 Updated: X   Current: Y   Skipped: Z   Failed: W
 ```
-Remind the user to **restart Claude Code** if any skill changed.
+Remind the user to **restart each selected harness** if any skill changed.

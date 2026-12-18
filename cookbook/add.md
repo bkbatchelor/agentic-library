@@ -44,10 +44,11 @@ find "$tmp_dir" -maxdepth 3 -name SKILL.md -not -path '*/.git/*'
 - Read `name` and `description` from the `SKILL.md` frontmatter; use them unless the user gave their own.
 - Build the source as the canonical browser URL so `use`, `update` and `push` work unchanged: `https://github.com/<org>/<repo>/blob/<branch>/<path>/SKILL.md` (for a root-level skill, `.../blob/<branch>/SKILL.md`).
 - Clean up with `rm -rf "$tmp_dir"`. Do not install anything in this step.
-- If a folder, or a symlink pointing outside `.agents/skills/`, with the same name already exists in `~/.claude/skills/` (or `.claude/skills/`), warn the user: `use` will install to `.agents/skills/` but will not replace it.
-- **For mcp**: Confirm `mcp.json` is a single well-formed MCP server object in Claude Code's format (the value that goes under `mcpServers.<name>`):
+- If `claude-code` is selected and a folder, or a symlink pointing outside `.agents/skills/`, with the same name already exists in `~/.claude/skills/` (or `.claude/skills/`), warn the user: `use` will install to `.agents/skills/` but will not replace it.
+- **For mcp**: Confirm `mcp.json` is a single well-formed MCP server object in the `mcpServers.<name>` format (the value that goes under `mcpServers.<name>`; other harnesses get a translation of it):
   - `stdio` servers: `command` is a string, optional `args` is an array of strings, optional `env` is an object of strings (`type` may be omitted and defaults to `stdio`)
   - `http` / `sse` servers: `type` is `http` or `sse`, `url` is required, optional `headers` is an object of strings
+  - `env` and `headers` values must be variable references such as `${TOKEN}`. Reject a literal secret and never print it
 
 ### 4. Parse Dependencies
 Detect dependencies by looking through the skill/agent/prompt/mcp files, format them as typed references:

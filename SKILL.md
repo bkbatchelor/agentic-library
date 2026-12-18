@@ -1,6 +1,6 @@
 ---
 name: agentic-library
-description: Private skill distribution system. Use when the user wants to install, use, add, push, remove, sync, update, list, search, or audit for skills, agents, prompts, or MCP servers from their private agentic-library catalog. Triggers on /agentic-library commands or mentions of agentic-library, skill distribution, agentic management, or MCP servers.
+description: Private skill distribution system. Use when the user wants to install, use, add, push, remove, sync, update, list, search, scan for harnesses, or audit for skills, agents, prompts, or MCP servers from their private agentic-library catalog. Triggers on /agentic-library commands or mentions of agentic-library, skill distribution, agentic management, or MCP servers.
 argument-hint: <command or prompt> <name or details>
 ---
 
@@ -72,6 +72,7 @@ printf '{"time":"%s","event":"%s","name":"%s","type":"%s","scope":"%s","commit":
 | `/agentic-library update <name\|--all>` | Pull the newest upstream version of installed items |
 | `/agentic-library search <keyword>` | Find entries by keyword                  |
 | `/agentic-library audit [-g\|-p] [--all] [--check]` | Report on items you own or maintain |
+| `/agentic-library scan`             | Find which agent harnesses are installed (read-only) and choose which to address |
 
 ## Cookbook
 
@@ -90,6 +91,7 @@ Each command has a detailed step-by-step guide. **Read the relevant cookbook fil
 | update  | [cookbook/update.md](cookbook/update.md)   | User wants the newest upstream version of one or all items   |
 | search  | [cookbook/search.md](cookbook/search.md)   | User is looking for an item but doesn't know the exact name  |
 | audit   | [cookbook/audit.md](cookbook/audit.md)     | User wants to audit the items they own or maintain           |
+| scan    | [cookbook/scan.md](cookbook/scan.md)       | User wants to see which harnesses are installed or change which ones the library addresses |
 
 **When a user invokes a `/agentic-library` command, read the matching cookbook file first, then execute the steps.**
 
@@ -162,26 +164,30 @@ default_dirs:
         - project: .agents/commands/
         - global: ~/.agents/commands/
     mcp:
-        - project: .claude/mcp/
-        - global: ~/.claude/mcp/
+        - project: .agents/mcp/
+        - global: ~/.agents/mcp/
 ```
 
-| Invocation | Scope | Skills / agents / prompts | MCP install dir | MCP registration |
-| --- | --- | --- | --- | --- |
-| `use <name>` | **Global** (default) | `~/.agents/<type>/` | `~/.claude/mcp/` | `~/.claude.json` |
-| `use <name> --global` / `-g` | Global | `~/.agents/<type>/` | `~/.claude/mcp/` | `~/.claude.json` |
-| `use <name> --project` / `-p` | Project | `.agents/<type>/` | `.claude/mcp/` | `./.mcp.json` |
+| Invocation | Scope | Install dir |
+| --- | --- | --- |
+| `use <name>` | **Global** (default) | `~/.agents/<type>/` (MCP: `~/.agents/mcp/`) |
+| `use <name> --global` / `-g` | Global | `~/.agents/<type>/` (MCP: `~/.agents/mcp/`) |
+| `use <name> --project` / `-p` | Project | `.agents/<type>/` (MCP: `.agents/mcp/`) |
+
+Every harness reads from or links to these `.agents/` folders. No harness is the default; what happens after the files are installed depends on the [selected harnesses](#harness-selection).
 
 - Flags can appear anywhere after the item name.
 - Natural-language scope ("install globally", "for this project only") maps to the same flags.
 - Passing both `--global` and `--project` is an error: tell the user and stop without installing anything.
 - A custom target path overrides both flags.
 - Dependencies resolved through `requires` use the same scope as the parent item.
-- The skill symlink and MCP registration follow the resolved scope.
+- Harness links and MCP registrations follow the resolved scope.
 - `remove` accepts the same flags (default global) to choose which local copy to delete.
 - The success message states the scope, e.g. `Installed <name> globally → ~/.agents/skills/<name>`.
 
 ### Skill Symlinks for Claude Code
+
+> **Applies only when `claude-code` is in `harnesses:`** (see [Harness Selection](#harness-selection)). Otherwise skip this section.
 
 Claude Code only discovers skills in `.claude/skills/` and `~/.claude/skills/`. After installing a skill, `use` keeps `.agents/skills/<name>/` as the one real copy and links it into Claude Code's skills folder:
 
@@ -197,21 +203,41 @@ Claude Code only discovers skills in `.claude/skills/` and `~/.claude/skills/`. 
 - `remove` deletes the symlink too, but only if it is a symlink pointing into `.agents/skills/`.
 - Agents, prompts, and MCP servers are not symlinked.
 
+## Harness Selection
+
+No harness and no model provider is the default. Every harness reads from or links to the `.agents/` folders, so the library works the same way for each one you select.
+
+The `harnesses:` list in `library.yaml` holds the harnesses this library addresses. Ids: `pi`, `hermes`, `opencode`, `antigravity`, `codex`, `claude-code`. The list is per machine and applies to both global and project installs.
+
+- **Choosing:** run `/agentic-library scan` (also offered at the end of `install`). It reports which harnesses are installed, then asks which to address. See [cookbook/scan.md](cookbook/scan.md). The scan only reads, and it never prints, stores or sends keys or other secrets.
+- **Empty or missing list:** items still install into `.agents/`. Skip all harness wiring and tell the user to run `/agentic-library scan`. Never fall back to a default harness.
+- **Wiring:** after an install, update, remove or sync, apply the wiring that exists for each selected harness (below). For a selected harness with no wiring yet, say so and tell the user how to link or register the item by hand.
+- **Never overwrite** a real file or folder in a harness's directory. Report a conflict and skip.
+- **Unticking** a harness stops future wiring and removes nothing. Removing existing links is a separate step the user must confirm.
+
+| Harness id | Wiring today |
+| --- | --- |
+| `claude-code` | Skill symlinks and MCP registration, described in this file |
+| `opencode`, `pi`, `hermes`, `antigravity`, `codex` | None yet — report it and give manual steps |
+
 ## Harness Configuration Sync
 
-MCP entries are special: they don't just get installed to disk — they must also be **registered with the active agent harness** so the servers are actually loaded. Claude Code is the default harness. The agentic-library agent does this in the background as part of the normal workflow.
+MCP entries are special: they don't just get installed to disk — they must also be **registered with each selected harness** so the servers are actually loaded. The source file is always `<mcp_dir>/<name>/mcp.json` (`~/.agents/mcp/` by default, `.agents/mcp/` with `--project`); each harness gets its own translation of it.
 
-When you run `/agentic-library use <mcp-name>`, after copying the entry to `<mcp_dir>/<name>/` (`~/.claude/mcp/` by default, `.claude/mcp/` with `--project`):
+**`claude-code` (applies only when selected).** After copying the entry to `<mcp_dir>/<name>/`:
 
-1. Read the contents of `<mcp_dir>/<name>/mcp.json`. The file holds a single server definition in Claude Code's format — the object that goes under `mcpServers.<name>` (e.g. `{"type": "stdio", "command": "npx", "args": [...], "env": {...}}` or `{"type": "http", "url": "..."}`).
+1. Read `<mcp_dir>/<name>/mcp.json`. The file holds a single server definition in Claude Code's format — the object that goes under `mcpServers.<name>` (e.g. `{"type": "stdio", "command": "npx", "args": [...], "env": {...}}` or `{"type": "http", "url": "..."}`).
 2. **Global install** (default) → merge the server into `~/.claude.json` under `mcpServers.<name>`, preserving all existing keys.
 3. **Project install** (`--project` / `-p`) → merge the server into `./.mcp.json` under `mcpServers.<name>` (create the file as `{"mcpServers": {}}` if it doesn't exist), preserving all existing keys.
-4. For any other harness, skip the merge and tell the user how to register the server manually.
-5. Tell the user to **restart the harness** for the new MCP server to load.
+4. Tell the user to **restart the harness** for the new MCP server to load.
 
-When you run `/agentic-library remove <mcp-name>`, also delete the server's `mcpServers.<name>` key from the same harness config file it was registered in (`~/.claude.json` for global, `./.mcp.json` for project).
+**Any other selected harness:** no registration exists yet. Skip the merge and tell the user how to register the server by hand.
 
-The `.claude/mcp/<name>/` folder is the library's own copy of the server definition. Claude Code does not read it directly — the server is only loaded once it is registered in `.mcp.json` or `~/.claude.json`.
+When you run `/agentic-library remove <mcp-name>`, delete the server's key from each config file it was registered in (`mcpServers.<name>` in `~/.claude.json` for global or `./.mcp.json` for project).
+
+The `<mcp_dir>/<name>/` folder is the library's own copy of the server definition. No harness reads it directly — a server only loads once it is registered in that harness's config.
+
+**Secrets:** `mcp.json` must not contain literal secrets. Values under `env` and `headers` must be variable references (for example `${GITHUB_TOKEN}`). If a value looks like a literal key or token, stop and tell the user to replace it with a reference. Never print a secret value.
 
 ## Library Repo Sync
 
@@ -231,8 +257,12 @@ default_dirs:
     - project: .agents/commands/
     - global: ~/.agents/commands/
   mcp:
-    - project: .claude/mcp/
-    - global: ~/.claude/mcp/
+    - project: .agents/mcp/
+    - global: ~/.agents/mcp/
+
+harnesses:
+  - opencode
+  - claude-code
 
 agentic-library:
   skills:
